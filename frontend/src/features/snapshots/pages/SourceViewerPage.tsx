@@ -107,7 +107,7 @@ function FileError({ error }: { error: unknown }) {
     return (
       <ErrorState
         title="Không đọc được nội dung file."
-        hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+        hint="Thử tải lại trang sau ít phút."
       />
     );
   }

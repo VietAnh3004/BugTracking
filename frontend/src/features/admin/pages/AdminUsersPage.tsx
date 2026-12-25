@@ -69,7 +69,7 @@ export function AdminUsersPage() {
         <ErrorState
           title="Không tải được danh sách tài khoản."
           message={users.error instanceof ApiError ? users.error.message : undefined}
-          hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+          hint="Thử tải lại trang sau ít phút."
           onRetry={() => void users.refetch()}
         />
       ) : null}

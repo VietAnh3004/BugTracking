@@ -208,7 +208,7 @@ Gặp thật khi shell khởi động ở `d:\Study\...` (cwd của trình soạ
 
 **`UrlBasedCorsConfigurationSource` chỉ áp cho ĐÚNG các mẫu đường dẫn đã đăng ký — endpoint ngoài
 mẫu không có header CORS nào.** Gặp thật: `CorsConfig` đăng ký `/api/**`, nhưng frontend gọi
-`/actuator/health` ngay ở màn hình đầu tiên (`useBackendHealth`) nên bị trình duyệt chặn với
+`/actuator/health` ngay ở màn hình đầu tiên (dòng trạng thái ở chân trang, đã bỏ 25/12/2026) nên bị trình duyệt chặn với
 *"No 'Access-Control-Allow-Origin' header is present"* ngay khi mở app — trong khi **mọi endpoint
 `/api/**` vẫn chạy tốt**, rất dễ đổ lỗi nhầm cho frontend. **`curl` KHÔNG phát hiện được** vì curl
 không ép chính sách same-origin: nó trả 200 bình thường dù không có header CORS. Bài học chung:

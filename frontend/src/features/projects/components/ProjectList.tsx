@@ -30,7 +30,7 @@ export function ProjectList() {
             ? `HTTP ${error.status}: ${error.message}`
             : 'Không gọi được backend'
         }
-        hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+        hint="Thử tải lại trang sau ít phút."
       />
     );
   }

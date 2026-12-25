@@ -74,8 +74,7 @@ export async function uploadForm<T>(
       reject(new ApiError(request.status, parseProblem(request.status, request.responseText)));
     });
 
-    // Lỗi mạng và lỗi CORS đều tới đây mà KHÔNG có mã HTTP — nói rõ ra để đỡ mất thời gian đoán,
-    // đúng cách `BackendStatus` đã làm.
+    // Lỗi mạng và lỗi CORS đều tới đây mà KHÔNG có mã HTTP — nói rõ ra để đỡ mất thời gian đoán.
     request.addEventListener('error', () => {
       reject(new ApiError(0, { title: 'Không gọi được backend (lỗi mạng hoặc CORS)' }));
     });

@@ -11,8 +11,7 @@
  * chế mà `ProtectedRoute`/`PublicOnlyRoute` đang dùng.
  *
  * Vì sao không dựng hai `RootLayout` với prop bề ngang: chuyển giữa trang hẹp và trang rộng sẽ
- * REMOUNT khung, và `BackendStatus` gọi lại API mỗi lần điều hướng — đúng thứ mà comment đầu
- * `RootLayout` viết ra để bảo vệ.
+ * REMOUNT khung và mất trạng thái trong đó — đúng thứ mà comment đầu `RootLayout` viết ra để bảo vệ.
  */
 
 import { Outlet } from 'react-router-dom';

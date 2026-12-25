@@ -46,7 +46,7 @@ export function GroundTruthPage() {
       <ErrorState
         title="Không tải được bảng gán nhãn."
         message={sheet.error instanceof ApiError ? sheet.error.message : undefined}
-        hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+        hint="Thử tải lại trang sau ít phút."
       />
     );
   }

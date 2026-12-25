@@ -362,7 +362,7 @@ export function StyleguidePage() {
           <ErrorState
             title="Không tải được danh sách cảnh báo."
             message="Failed to fetch"
-            hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+            hint="Thử tải lại trang sau ít phút."
           />
         </div>
         <p className="text-warning mt-3 mb-0 inline-flex items-center gap-1.5 text-sm">

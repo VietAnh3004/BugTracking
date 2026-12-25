@@ -54,7 +54,8 @@ class CorsPreflightTest extends AbstractWebIntegrationTest {
 
     /**
      * Canh một bug ĐÃ GẶP THẬT: `CorsConfig` ban đầu chỉ đăng ký `/api/**`, nên `/actuator/health`
-     * — request ĐẦU TIÊN mà frontend gửi đi (xem `useBackendHealth`) — không có header CORS nào và
+     * — khi đó là request ĐẦU TIÊN mà frontend gửi đi (dòng trạng thái ở chân trang, đã bỏ
+     * 25/12/2026) — không có header CORS nào và
      * bị trình duyệt chặn ngay khi mở ứng dụng, trong khi mọi endpoint `/api/**` vẫn chạy tốt.
      *
      * <p>Kiểm bằng `curl` không phát hiện được: `curl` không ép chính sách same-origin, nó trả về

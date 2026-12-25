@@ -247,7 +247,7 @@ function RunLoadError({ error }: { error: unknown }) {
     <ErrorState
       title="Không tải được lần phân tích."
       message={error instanceof ApiError ? error.message : undefined}
-      hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+      hint="Thử tải lại trang sau ít phút."
     />
   );
 }
@@ -266,7 +266,7 @@ function WarningsLoadError({ error }: { error: unknown }) {
     <ErrorState
       title="Không tải được danh sách cảnh báo."
       message={error instanceof ApiError ? error.message : undefined}
-      hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+      hint="Thử tải lại trang sau ít phút."
     />
   );
 }

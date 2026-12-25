@@ -161,7 +161,7 @@ function SnapshotLoadError({ error }: { error: unknown }) {
   return (
     <ErrorState
       title="Không tải được snapshot."
-      hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+      hint="Thử tải lại trang sau ít phút."
     />
   );
 }

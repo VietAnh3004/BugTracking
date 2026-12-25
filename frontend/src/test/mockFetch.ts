@@ -1,9 +1,9 @@
 /**
  * Giả lập `fetch` theo TỪNG endpoint thay vì trả một response duy nhất cho mọi lời gọi.
  *
- * Cần thiết vì một lần render route đã gọi ít nhất hai API khác nhau (health của `BackendStatus`,
- * `/auth/refresh` của `AuthProvider`, rồi API nghiệp vụ của trang). Dùng `mockResolvedValue` chung
- * sẽ khiến `/auth/refresh` nhận về payload của health check và test "thành công" vì lý do sai.
+ * Cần thiết vì một lần render route đã gọi ít nhất hai API khác nhau (`/auth/refresh` của
+ * `AuthProvider`, rồi API nghiệp vụ của trang). Dùng `mockResolvedValue` chung sẽ khiến
+ * `/auth/refresh` nhận về payload của API khác và test "thành công" vì lý do sai.
  */
 
 import { vi } from 'vitest';

@@ -1,10 +1,12 @@
 /**
  * Khung ứng dụng: thanh trên cùng (tên ứng dụng, danh tính người dùng), vùng `Outlet` cho route con
- * và chân trang trạng thái backend.
+ * và chân trang.
  *
  * Là layout route (không phải component thường) nên nó KHÔNG bị unmount khi chuyển giữa các route
- * con — trạng thái trong khung giữ nguyên khi đổi trang, và `BackendStatus` không phải gọi lại API
- * mỗi lần điều hướng.
+ * con — trạng thái trong khung giữ nguyên khi đổi trang.
+ *
+ * Chân trang từng hiện trạng thái backend (`/actuator/health`, kèm địa chỉ API). Đã bỏ 25/12/2026:
+ * hệ thống đã lên VPS cho người dùng thật, và dòng đó chỉ có ích cho người phát triển.
  *
  * Bề ngang ở đây chỉ là TRẦN chung (1400px). Ràng buộc thật của từng nhóm route nằm ở
  * `NarrowContent` / `WideContent` — tách ra vì Evidence Explorer và bảng cảnh báo cần rộng hơn
@@ -19,7 +21,6 @@ import { Link, Outlet } from 'react-router-dom';
 
 import { AccountMenu } from '@/features/auth/components/AccountMenu';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { BackendStatus } from '@/features/system/components/BackendStatus';
 import { IconLogo } from '@/shared/ui/icons';
 
 export function RootLayout() {
@@ -53,8 +54,7 @@ export function RootLayout() {
       </main>
 
       <footer className="border-border border-t">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
-          <BackendStatus />
+        <div className="mx-auto flex w-full max-w-[1400px] items-center justify-end px-4 py-2.5 sm:px-6">
           <p className="text-ink-subtle m-0 text-xs">
             Đồ án tốt nghiệp — Nguyễn Việt Anh, 20224923
           </p>

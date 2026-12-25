@@ -36,7 +36,7 @@ export function SnapshotList({ projectId }: { projectId: string }) {
       <div className="p-3">
         <ErrorState
           title="Không tải được danh sách snapshot."
-          hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+          hint="Thử tải lại trang sau ít phút."
         />
       </div>
     );

@@ -74,7 +74,7 @@ export function AdminProjectsPage() {
         <ErrorState
           title="Không tải được danh sách dự án."
           message={projects.error instanceof ApiError ? projects.error.message : undefined}
-          hint="Kiểm tra trạng thái backend ở chân trang rồi tải lại trang."
+          hint="Thử tải lại trang sau ít phút."
           onRetry={() => void projects.refetch()}
         />
       ) : null}
