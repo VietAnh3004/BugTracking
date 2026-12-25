@@ -16,16 +16,16 @@ liệu này ngay, cùng commit với bản vá.
 
 ## 0. Trạng thái
 
-| Hạng mục | Trạng thái (03/12/2026) |
+| Hạng mục | Trạng thái (25/12/2026) |
 |---|---|
-| Tên miền | ✅ **`vsleuth.id.vn`** đã mua ở PA Vietnam (18/11/2026). Không mua gói hosting (shared hosting chỉ chạy PHP/MySQL, không chạy được Java, Python, Postgres hay Docker) |
-| VPS | **Chưa thuê.** Chốt 03/12/2026: **4 GB RAM / 2 vCPU**, dùng cho user study online và demo khi bảo vệ |
-| Dữ liệu | Chuyển từ máy dev lên (mục 6bis), **không** phân tích lại trên VPS. Gói dữ liệu đã chuẩn bị và đã thử khôi phục ở máy dev |
-| Cấu hình trong repo | Đã có bốn file ở bảng trên, chưa chạy thử trên máy thật |
+| Tên miền | ✅ **`vsleuth.id.vn`** đã mua ở PA Vietnam (18/11/2026). Không mua gói hosting (shared hosting chỉ chạy PHP/MySQL, không chạy được Java, Python, Postgres hay Docker). Bản ghi A `@` và `api` trỏ về VPS |
+| VPS | ✅ **Đã thuê 25/12/2026** ở vpssieutoc.vn, gói GOLD CHEAP 3: **3 vCPU / 3 GB RAM / 30 GB NVMe**, Ubuntu 24.04, IP `161.248.147.154`. Kế hoạch cũ là 4 GB / 2 vCPU; đổi sau khi đo ngày 24/12 (mục 3) |
+| Dữ liệu | ✅ Đã chuyển 25/12/2026 bằng gói xuất cùng ngày (mục 6bis): 10 tài khoản, 16 lần phân tích (có `ab3e8b0b`), 68 nhãn, 85 đánh giá, 248 vector, 71 object MinIO |
+| Hệ thống | ✅ Chạy ở `https://vsleuth.id.vn` từ 25/12/2026. Mục 8: các dòng kiểm được bằng `curl` (1, 2, 3, CORS, 7c) đã qua; các dòng cần trình duyệt (4–9) chưa kiểm |
 
-Việc còn lại theo thứ tự: thuê VPS → mục 3 trở đi. Người dùng tự gõ lệnh trên VPS.
+Truy cập: `ssh -i ~/.ssh/vsleuth_ed25519 deploy@161.248.147.154` (chỉ bằng khoá, xem mục 5).
 
-**VPS 4 GB thì KHÔNG bật sandbox trên VPS** (mỗi lần chạy sandbox chiếm thêm tới 2 GB, cộng
+**VPS 3 GB thì KHÔNG bật sandbox trên VPS** (mỗi lần chạy sandbox chiếm thêm tới 2 GB, cộng
 Maven). Bỏ qua bước dựng image analyzer (mục 6) và phần bật sandbox (mục 9). Trên VPS **không có
 nút "Phân tích tự động"**: frontend hỏi `GET /api/v1/analysis-capabilities` và ẩn nút khi sandbox
 tắt. Người dùng phân tích mã mới bằng cách tự chạy analyzer trên máy họ rồi bấm **"Nạp kết quả
@@ -99,7 +99,11 @@ Giảm nhẹ khác đã có: dùng VPS riêng, không chung với dịch vụ ha
 
 ## 3. Thuê VPS
 
-**Đã chốt (03/12/2026): bản không sandbox.**
+**Đã chốt (03/12/2026): bản không sandbox.** Thực tế thuê (25/12/2026): **3 vCPU / 3 GB / 30 GB**.
+Căn cứ: đo trên máy dev ngày 24/12 với Docker giới hạn 4 GB / 2 CPU, chạy nạp artifact + hỏi Agent:
+cả 5 container dùng tối đa ~1,2 GB (core-backend 884 MB), không OOM. Trên VPS 3 GB, heap Java tự
+lấy 25% RAM = 744 MB; sau khi bật, cả stack ~1,1 GB, còn trống ~1,3 GB. Gói 2 GB đã bị loại: heap
+còn 512 MB, chưa đo được có đủ không.
 
 | | Không sandbox (đã chọn) | Có sandbox | Ghi chú |
 |---|---|---|---|
@@ -172,6 +176,17 @@ ssh deploy@<IP_VPS>                        # phải vào được KHÔNG hỏi m
 Trên VPS, sửa `/etc/ssh/sshd_config`: `PasswordAuthentication no`, `PermitRootLogin no`, rồi
 `sudo systemctl restart ssh`. **Giữ nguyên phiên SSH đang mở** và thử đăng nhập ở một cửa sổ
 khác trước khi đóng — sai cấu hình là tự khoá mình ngoài.
+
+**Sửa `sshd_config` KHÔNG đủ trên Ubuntu 24.04 cài từ image cloud** (gặp thật 25/12/2026):
+`/etc/ssh/sshd_config.d/50-cloud-init.conf` khai `PasswordAuthentication yes` và
+`PermitRootLogin yes`, được `Include` ở ĐẦU `sshd_config`, mà sshd lấy giá trị **gặp đầu tiên**.
+Cách đã dùng: tạo `/etc/ssh/sshd_config.d/00-vsleuth.conf` (tên `00-` để đứng trước `50-`) với ba
+dòng `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`. Kiểm bằng
+giá trị sshd THẬT SỰ dùng, đừng đọc file: `sudo sshd -T | grep -iE "passwordauth|permitroot"`.
+
+Trên VPS thật: user `deploy` **không có mật khẩu**, chỉ vào bằng khoá `vsleuth_ed25519` (khoá trên
+máy dev, `C:\Users\Admin\.ssh\`), và có `sudo` không hỏi mật khẩu (`/etc/sudoers.d/90-deploy`) để
+chạy lệnh tự động. Root không đăng nhập được. Mất khoá thì vào qua console VNC trên trang quản lý VPS.
 
 **Tường lửa:**
 
@@ -358,6 +373,8 @@ sudo nginx -t && sudo systemctl reload nginx
 
 sudo certbot --nginx -d vsleuth.id.vn -d api.vsleuth.id.vn
 #   chọn "redirect" khi được hỏi: mọi http → https
+#   Lần thật (25/12/2026) chạy không hỏi: thêm -n --agree-tos --redirect --register-unsafely-without-email
+#   (Let's Encrypt đã ngừng gửi thư nhắc hết hạn từ 2025; gia hạn do certbot.timer lo)
 sudo certbot renew --dry-run               # xác nhận gia hạn tự động chạy được
 ```
 
@@ -465,7 +482,10 @@ scp deploy@<IP_VPS>:~/backup-*.dump .      # chạy trên máy bạn — bản s
 | Chép đè cấu hình Nginx sau certbot | Mất HTTPS, hoặc mất `proxy_buffering off` | Ghi chú ở mục 7 và đầu file cấu hình |
 | Google chỉ nhận origin HTTPS | Nút đăng nhập Google báo lỗi origin | Thêm `https://vsleuth.id.vn` vào Authorized JavaScript origins |
 | `--build` bị quên | Sửa mã, `up -d`, mà vẫn thấy hành vi cũ | Ghi ở mục 9 |
-| `up --build` báo `additional privileges requested: pass "--allow=fs.read=..."` | Không container nào được tạo | Gặp thật trên máy dev Windows (Compose v5 build qua bake). Chưa biết có lặp lại trên Linux không. Gặp thì build từng image bằng `docker build -t evidence-agent-<service> ./<service>` rồi `dc up -d --no-build` — xem CLAUDE.md |
+| `up --build` báo `additional privileges requested: pass "--allow=fs.read=..."` | Không container nào được tạo | Gặp thật trên máy dev Windows (Compose v5 build qua bake). **KHÔNG lặp lại trên VPS** (Ubuntu 24.04, Compose v5.8.1, 25/12/2026): `dc up -d --build` chạy thẳng. Gặp thì build từng image bằng `docker build -t evidence-agent-<service> ./<service>` rồi `dc up -d --no-build` — xem CLAUDE.md |
+| *(gặp thật 25/12)* cloud-init bật lại đăng nhập mật khẩu | `PasswordAuthentication no` trong `sshd_config` mà vẫn vào được bằng mật khẩu | File `00-vsleuth.conf` ở mục 5 |
+| *(gặp thật 25/12)* `dc exec -T ...` trong script đưa qua `ssh ... 'bash -s' <<EOF` | Các lệnh sau lệnh `exec -T` đầu tiên **không chạy**, không có lỗi nào | `exec -T` đọc stdin, mà stdin chính là phần còn lại của script. Chép script lên VPS rồi chạy file, hoặc thêm `</dev/null` |
+| *(gặp thật 25/12)* Kéo image gốc từ Docker Hub chậm | Lần build đầu mất ~25 phút, phần lớn là chờ tải (ảnh Maven 158 MB mất 6 phút) | Không cần làm gì, chỉ cần chờ. Các lần `--build` sau dùng lại cache |
 
 ---
 
@@ -473,12 +493,13 @@ scp deploy@<IP_VPS>:~/backup-*.dump .      # chạy trên máy bạn — bản s
 
 | Việc | Vì sao quan trọng |
 |---|---|
-| Thuê VPS (4 GB / 2 vCPU), chạy mục 3 → 8 kèm 6bis | Chưa có gì được chạy trên máy thật. Cần trước buổi user study đầu tiên (`docs/user-study/`) |
-| Thêm `https://vsleuth.id.vn` vào Authorized JavaScript origins của Google | Người tham gia user study đăng nhập bằng Google |
+| ~~Thuê VPS, chạy mục 3 → 8 kèm 6bis~~ | ✅ Xong 25/12/2026 (3 vCPU / 3 GB) |
+| Kiểm các dòng 4–9 của mục 8 bằng trình duyệt thật | Mới kiểm bằng `curl`. Dòng 8 (Agent hiện tiến trình dần dần) là dòng hay hỏng nhất mà không báo lỗi |
+| ~~Thêm `https://vsleuth.id.vn` vào Authorized JavaScript origins của Google~~ | ✅ Đăng nhập Google chạy trên VPS (25/12/2026) |
 | ~~Chọn cách đóng lỗ "đăng ký tự do + sandbox"~~ | ✅ Đã chọn: chỉ bật sandbox lúc demo (mục 2, mục 9) |
 | ~~Người dùng phân tích mã mới thế nào khi sandbox tắt~~ | ✅ Xong 24/12/2026: ẩn nút sandbox theo `GET /api/v1/analysis-capabilities`, trang hướng dẫn `/guide/analysis` cho đường nạp artifact tự tạo |
 | Thêm `X-Accel-Buffering: no` vào SSE của core-backend (mục 12) | Không bắt buộc cho VPS này, chỉ cho chắc |
-| Cấu hình Resend + DNS gửi thư ([docs/email.md](email.md)) — **đang dở ở bước bản ghi DNS** | Trên VPS, người dùng không đọc được log nên link xác thực phải đi qua email. Làm được NGAY, không cần chờ VPS |
+| ~~Cấu hình Resend + DNS gửi thư ([docs/email.md](email.md))~~ | ✅ Chạy thật trên VPS 25/12/2026: thư xác thực, đặt lại mật khẩu và báo đổi mật khẩu đều tới hộp thư. DNS đủ DKIM (`resend._domainkey`), SPF + MX (`send`), DMARC |
 
 ## 12. Một khác biệt giữa kế hoạch và mã, phát hiện khi viết tài liệu này
 
