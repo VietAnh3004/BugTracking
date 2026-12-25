@@ -39,8 +39,9 @@ Xem `git log` để biết đang dở ở đâu — commit message ghi khá chi 
 | LLM | Provider-agnostic qua interface `LlmProvider` |
 | Thời gian | 20 tuần, bắt đầu 27/07/2026 |
 
-**Deploy (chốt 18/11/2026)**: tên miền `vsleuth.id.vn` (PA Vietnam, KHÔNG mua shared hosting)
-· một VPS Ubuntu ≥ 8 GB · Nginx + Certbot trên host · `vsleuth.id.vn` → frontend,
+**Deploy (chốt 18/11/2026, sửa 03/12/2026)**: tên miền `vsleuth.id.vn` (PA Vietnam, KHÔNG mua shared hosting)
+· một VPS Ubuntu **4 GB / 2 vCPU, KHÔNG bật sandbox trên VPS**, dữ liệu chuyển từ máy dev
+(`docs/deploy-vps.md` mục 6bis) · Nginx + Certbot trên host · `vsleuth.id.vn` → frontend,
 `api.vsleuth.id.vn` → core-backend · compose RIÊNG `infra/docker-compose.vps.yml` (không phải
 override file dev) · Docker sandbox **TẮT mặc định, chỉ bật lúc demo** bằng cách ghép thêm
 `infra/docker-compose.vps.sandbox.yml` (lý do: ai cũng tự đăng ký được, mà mount socket = root trên

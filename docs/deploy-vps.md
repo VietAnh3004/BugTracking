@@ -16,13 +16,21 @@ liệu này ngay, cùng commit với bản vá.
 
 ## 0. Trạng thái
 
-| Hạng mục | Trạng thái (18/11/2026) |
+| Hạng mục | Trạng thái (03/12/2026) |
 |---|---|
 | Tên miền | ✅ **`vsleuth.id.vn`** đã mua ở PA Vietnam (18/11/2026). Không mua gói hosting (shared hosting chỉ chạy PHP/MySQL, không chạy được Java, Python, Postgres hay Docker) |
-| VPS | **Chưa thuê** |
+| VPS | **Chưa thuê.** Chốt 03/12/2026: **4 GB RAM / 2 vCPU**, dùng cho user study online và demo khi bảo vệ |
+| Dữ liệu | Chuyển từ máy dev lên (mục 6bis), **không** phân tích lại trên VPS. Gói dữ liệu đã chuẩn bị và đã thử khôi phục ở máy dev |
 | Cấu hình trong repo | Đã có bốn file ở bảng trên, chưa chạy thử trên máy thật |
 
-Việc còn lại theo thứ tự: thuê VPS → mục 3 trở đi.
+Việc còn lại theo thứ tự: thuê VPS → mục 3 trở đi. Người dùng tự gõ lệnh trên VPS.
+
+**VPS 4 GB thì KHÔNG bật sandbox trên VPS** (mỗi lần chạy sandbox chiếm thêm tới 2 GB, cộng
+Maven). Bỏ qua bước dựng image analyzer (mục 6) và phần bật sandbox (mục 9). Trên VPS **không có
+nút "Phân tích tự động"**: frontend hỏi `GET /api/v1/analysis-capabilities` và ẩn nút khi sandbox
+tắt. Người dùng phân tích mã mới bằng cách tự chạy analyzer trên máy họ rồi bấm **"Nạp kết quả
+phân tích"**; trang `/guide/analysis` (có link trong panel nạp) hướng dẫn từng bước. Muốn demo
+phân tích tự động thì demo trên máy dev.
 
 ---
 
@@ -91,12 +99,24 @@ Giảm nhẹ khác đã có: dùng VPS riêng, không chung với dịch vụ ha
 
 ## 3. Thuê VPS
 
-| | Tối thiểu | Ghi chú |
-|---|---|---|
-| RAM | **8 GB** | Bốn service + Postgres ~3 GB, mỗi lần chạy sandbox chiếm thêm tới 2 GB, cộng Maven trong image analyzer |
-| CPU | 4 vCPU | Sandbox giới hạn 2 CPU/lần (`SANDBOX_CPUS`) |
-| Ổ cứng | 60 GB SSD | Hai image analyzer + `.m2` seed đã vài GB |
-| Hệ điều hành | **Ubuntu 24.04 LTS, x86_64** | Không chọn máy ARM: image analyzer chưa từng dựng trên ARM |
+**Đã chốt (03/12/2026): bản không sandbox.**
+
+| | Không sandbox (đã chọn) | Có sandbox | Ghi chú |
+|---|---|---|---|
+| RAM | **4 GB** + 2 GB swap | 8 GB | Bốn service + Postgres ~3 GB. Mỗi lần chạy sandbox chiếm thêm tới 2 GB, cộng Maven trong image analyzer |
+| CPU | 2 vCPU | 4 vCPU | Sandbox giới hạn 2 CPU/lần (`SANDBOX_CPUS`) |
+| Ổ cứng | 40 GB SSD | 60 GB SSD | Hai image analyzer + `.m2` seed đã vài GB |
+| Hệ điều hành | **Ubuntu 24.04 LTS, x86_64** | như bên trái | Không chọn máy ARM: image chưa từng dựng trên ARM |
+
+Swap là để **build** image (Maven và `npm` lúc build ăn nhiều RAM nhất), không phải để chạy. Tạo
+ngay sau khi vào được VPS:
+
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h                                    # dòng Swap phải ra 2.0Gi
+```
 
 ---
 
@@ -221,7 +241,15 @@ trong `.env.vps` — **tự điền khoá Claude, đừng commit**. Để trốn
 lỗi rõ ràng chứ không âm thầm dùng Gemini. Mỗi câu Premium tốn tiền thật (~13k token vào + ~0,7k token ra,
 5 lượt gọi/câu) nên chỉ nâng hạng cho dự án thật sự cần; hạ về Free có hiệu lực từ câu hỏi kế tiếp.
 
-**Dựng hai image analyzer** — làm một lần, dù sandbox tắt mặc định: lúc bật để demo, chúng phải
+**Ba biến phải điền đúng cho user study** (ngoài các bí mật `change-me`):
+
+| Biến | Giá trị | Vì sao |
+|---|---|---|
+| `LLM_MODEL`, `LLM_PROVIDER`, `LLM_BASE_URL`, `PROMPT_VERSION` | Giữ như mẫu (`gemini-3.5-flash-lite`, `openai`, endpoint Gemini, `v2`) | Trùng với máy đã chạy thực nghiệm 3 cấu hình |
+| `EMBEDDING_PROVIDER` | `gemini` (mẫu đã đặt sẵn) | Tắt thì Agent mất tìm theo nghĩa — một Agent khác với Agent đã đo |
+| `GOOGLE_CLIENT_ID` và `MAIL_*` | Như máy dev (`MAIL_*` theo [email.md](email.md)) | Tài khoản đăng ký bằng email phải xác thực mới đăng nhập được; người tham gia cần ít nhất một trong hai cách |
+
+**[Bỏ qua với VPS 4 GB — không dùng sandbox]** **Dựng hai image analyzer** — làm một lần, dù sandbox tắt mặc định: lúc bật để demo, chúng phải
 nằm sẵn trong Docker của host (core-backend ra lệnh cho daemon của host chạy chúng). Để tới hôm
 demo mới dựng thì mất thêm 5-15 phút đúng lúc không có thời gian.
 
@@ -232,15 +260,91 @@ demo mới dựng thì mất thêm 5-15 phút đúng lúc không có thời gian
 Lần đầu mất 5-15 phút. Script **dừng nếu số liệu lệch** — đừng bỏ qua bằng `--no-check`, một
 image analyzer "dựng xong mà ra 0 cảnh báo" là đúng thứ cả đồ án chống.
 
-**Chạy hệ thống:**
-
-```bash
-docker compose -f infra/docker-compose.vps.yml --env-file infra/.env.vps up -d --build
-docker compose -f infra/docker-compose.vps.yml --env-file infra/.env.vps ps      # chờ tất cả "healthy"
-```
+**Chạy hệ thống:** chuyển dữ liệu ở mục 6bis **trước**, rồi mới bật các service còn lại theo
+lệnh cuối của mục đó. Bật cả hệ thống trước khi có dữ liệu thì core-backend tạo một schema rỗng, rồi
+bản khôi phục phải xoá và tạo lại nó.
 
 Thiếu biến bắt buộc thì lệnh `up` dừng ngay với thông điệp `Thieu ... trong infra/.env.vps` —
-trước khi tạo container nào. Lệnh này chạy **không** có sandbox; bật sandbox ở mục 9.
+trước khi tạo container nào. Các lệnh này chạy **không** có sandbox.
+
+---
+
+## 6bis. Chuyển dữ liệu từ máy dev
+
+Giữ nguyên lần phân tích `ab3e8b0b` (Evidence ID trong `docs/user-study/bo-canh-bao.md`), nhãn
+ground truth, thực nghiệm 3 cấu hình, vector embedding và tài khoản. Hai gói đã chuẩn bị ở máy dev,
+thư mục `D:\Study\DATN\Project\backups\`:
+
+| File | Nội dung | Đã kiểm (03/12/2026) |
+|---|---|---|
+| `vps-migrate-20261203-1645.dump` | `pg_dump -Fc` của Postgres | Khôi phục vào DB nháp: thoát mã 0; 306 ô thực nghiệm, 68 nhãn, 124 vector |
+| `minio-repositories-20261203-1645.tgz` | Bucket `repositories` (mọi file snapshot) | Nạp vào bucket nháp: 36/36 object, `mc diff` không lệch |
+
+Có thay đổi dữ liệu trên máy dev sau ngày này thì xuất lại hai gói (lệnh xuất ở cuối mục).
+
+**1. Chép lên VPS** — trên máy bạn, Git Bash:
+
+```bash
+cd /d/Study/DATN/Project/backups
+scp vps-migrate-20261203-1645.dump minio-repositories-20261203-1645.tgz deploy@<IP_VPS>:~/
+```
+
+**2. Chỉ bật hai service dữ liệu** — trên VPS:
+
+```bash
+cd ~/vsleuth
+dc up -d postgres minio                    # dc: alias ở mục 9 — thêm vào ~/.bashrc trước
+dc ps                                      # chờ cả hai "healthy"
+```
+
+**3. Khôi phục Postgres:**
+
+```bash
+dc exec -T postgres pg_restore -U evidence -d evidence_agent --no-owner --clean --if-exists \
+  < ~/vps-migrate-20261203-1645.dump
+echo "exit=$?"                             # phải ra 0
+dc exec -T postgres psql -U evidence -d evidence_agent -c "TRUNCATE refresh_token, account_token"
+```
+
+Lệnh `TRUNCATE` xoá phiên đăng nhập và link xác thực/đặt lại mật khẩu của máy dev: chúng không có
+giá trị trên VPS, và một token còn sống trong trình duyệt nào đó không nên dùng được ở đây.
+
+**4. Nạp MinIO:**
+
+```bash
+mkdir -p ~/minio-import && tar xzf ~/minio-repositories-20261203-1645.tgz -C ~/minio-import
+docker cp ~/minio-import/. evidence-agent-minio-1:/tmp/import
+dc exec minio sh -c 'mc alias set dst http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" \
+  && mc mb --ignore-existing dst/repositories && mc mirror /tmp/import/repositories dst/repositories \
+  && mc ls --recursive dst/repositories | wc -l'          # phải ra 36
+docker exec -u 0 evidence-agent-minio-1 rm -rf /tmp/import   # docker cp chép vào với quyền root
+```
+
+**5. Bật phần còn lại:**
+
+```bash
+dc up -d --build                           # lần đầu build lâu trên 2 vCPU (10-20 phút)
+dc ps                                      # chờ tất cả "healthy"
+dc logs core-backend | grep -c "Started CoreBackendApplication"   # phải ra 1
+```
+
+Flyway thấy schema đã ở V16 nên không chạy migration nào. `AdminBootstrap` đồng bộ tài khoản admin
+theo `ADMIN_*` của `.env.vps`; tên admin của máy dev (nếu khác) bị hạ về người dùng thường.
+
+**Kiểm:** đăng nhập bằng tài khoản chủ dự án, mở lần phân tích `ab3e8b0b` → Dashboard phải hiện thẻ
+thực nghiệm 306/306 ô; mở EV-0153 → source viewer hiện mã `UserRepository.java` (mã đọc từ MinIO —
+trống là bước 4 hỏng).
+
+**Xuất lại hai gói trên máy dev** (Git Bash, stack dev đang chạy):
+
+```bash
+B=/d/Study/DATN/Project/backups; D=$(date +%Y%m%d-%H%M)
+docker exec evidence-agent-postgres-1 pg_dump -U evidence -d evidence_agent -Fc > "$B/vps-migrate-$D.dump"
+MSYS_NO_PATHCONV=1 docker exec evidence-agent-minio-1 sh -c 'rm -rf /tmp/export && mc alias set src http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" && mc mirror src/repositories /tmp/export/repositories'
+MSYS_NO_PATHCONV=1 docker cp evidence-agent-minio-1:/tmp/export "$(cygpath -m "$B")/minio-export"
+tar czf "$B/minio-repositories-$D.tgz" -C "$B/minio-export" repositories && rm -rf "$B/minio-export"
+MSYS_NO_PATHCONV=1 docker exec -u 0 evidence-agent-minio-1 rm -rf /tmp/export
+```
 
 ---
 
@@ -274,9 +378,9 @@ Sau lệnh `certbot --nginx`, file trên VPS đã được certbot sửa (thêm 
 | 4 | Mở `https://vsleuth.id.vn`, DevTools → Console | Không có dòng *"blocked by CORS policy"*. Có thì `CORS_ORIGINS` lệch origin — kể cả lệch `https`/`http` hay thừa dấu `/` |
 | 5 | Đăng ký tài khoản | Thư xác thực tới hộp thư (nếu đã điền `MAIL_*`), link trong thư trỏ về `https://vsleuth.id.vn` chứ không phải `localhost` |
 | 6 | Upload `vulnshop.zip` | `READY`. Ăn `413` nghĩa là `client_max_body_size` của Nginx nhỏ hơn file |
-| 7a | Sandbox đang TẮT: bấm "Phân tích tự động" | Báo lỗi **503** kèm lý do "sandbox đang tắt" — không phải 500 |
-| 7b | Bật sandbox (mục 9), phân tích vulnshop, rồi TẮT | `SUCCEEDED` sau 2-4 phút, số liệu khớp `case-study/vulnshop/expected-analysis.json`. Sau khi tắt, mở lại run đó: cảnh báo và liên kết vẫn còn đủ |
-| 7c | Sau khi tắt: `docker inspect evidence-agent-core-backend-1 --format '{{json .Mounts}}'` trên VPS | **Không** có `docker.sock`. Còn thì lệnh tắt chưa chạy thật |
+| 7a | Sandbox đang TẮT: mở một snapshot của bạn | **Không** có nút "Phân tích tự động"; "Nạp kết quả phân tích" là nút chính, panel của nó có link "Cách tạo các file này" mở được `/guide/analysis`. Còn thấy nút "Phân tích tự động" thì `ANALYSIS_RUNNER` không phải `disabled` |
+| 7b | *(Chỉ VPS 8 GB — bỏ qua với bản 4 GB)* Bật sandbox (mục 9), phân tích vulnshop, rồi TẮT | `SUCCEEDED` sau 2-4 phút, số liệu khớp `case-study/vulnshop/expected-analysis.json`. Sau khi tắt, mở lại run đó: cảnh báo và liên kết vẫn còn đủ |
+| 7c | Mọi lúc (bản 4 GB không bao giờ bật): `docker inspect evidence-agent-core-backend-1 --format '{{json .Mounts}}'` trên VPS | **Không** có `docker.sock`. Còn thì lệnh tắt chưa chạy thật |
 | 8 | Hỏi Agent về một cảnh báo | Các dòng tiến trình hiện ra **dần dần** trong lúc chờ. Đứng im rồi hiện một cục ở cuối = Nginx đang buffer SSE (`proxy_buffering off` bị mất, thường do chép đè cấu hình) |
 | 9 | Tải CSV ở dashboard, mở bằng Excel | Tiếng Việt hiện đúng |
 
@@ -297,6 +401,8 @@ alias dc-sandbox='docker compose -f ~/vsleuth/infra/docker-compose.vps.yml -f ~/
 `dc`** — lỡ gõ `dc up -d` trong lúc đang bật thì sandbox tự tắt, đó là chiều an toàn.
 
 ### Bật sandbox cho demo — và tắt ngay sau đó
+
+*Chỉ áp dụng cho VPS 8 GB. Bản 4 GB đã chốt ngày 03/12/2026 không bật sandbox.*
 
 Sandbox chỉ cần lúc **chạy phân tích**. Kết quả nằm trong DB, nên phân tích xong là tắt được,
 **trước** khi người xem/người tham gia user study đến.
@@ -367,10 +473,12 @@ scp deploy@<IP_VPS>:~/backup-*.dump .      # chạy trên máy bạn — bản s
 
 | Việc | Vì sao quan trọng |
 |---|---|
-| Thuê VPS, chạy mục 3 → 8 | Chưa có gì được chạy trên máy thật |
+| Thuê VPS (4 GB / 2 vCPU), chạy mục 3 → 8 kèm 6bis | Chưa có gì được chạy trên máy thật. Cần trước buổi user study đầu tiên (`docs/user-study/`) |
+| Thêm `https://vsleuth.id.vn` vào Authorized JavaScript origins của Google | Người tham gia user study đăng nhập bằng Google |
 | ~~Chọn cách đóng lỗ "đăng ký tự do + sandbox"~~ | ✅ Đã chọn: chỉ bật sandbox lúc demo (mục 2, mục 9) |
+| ~~Người dùng phân tích mã mới thế nào khi sandbox tắt~~ | ✅ Xong 24/12/2026: ẩn nút sandbox theo `GET /api/v1/analysis-capabilities`, trang hướng dẫn `/guide/analysis` cho đường nạp artifact tự tạo |
 | Thêm `X-Accel-Buffering: no` vào SSE của core-backend (mục 12) | Không bắt buộc cho VPS này, chỉ cho chắc |
-| Cấu hình Resend + DNS gửi thư ([docs/email.md](email.md)) | Trên VPS, người dùng không đọc được log nên link xác thực phải đi qua email. Làm được NGAY, không cần chờ VPS |
+| Cấu hình Resend + DNS gửi thư ([docs/email.md](email.md)) — **đang dở ở bước bản ghi DNS** | Trên VPS, người dùng không đọc được log nên link xác thực phải đi qua email. Làm được NGAY, không cần chờ VPS |
 
 ## 12. Một khác biệt giữa kế hoạch và mã, phát hiện khi viết tài liệu này
 
