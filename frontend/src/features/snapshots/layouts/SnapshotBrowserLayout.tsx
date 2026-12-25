@@ -17,7 +17,11 @@ import { buildFileTree } from '@/features/snapshots/lib/buildFileTree';
 import { fromRouteParam } from '@/features/snapshots/lib/filePathUrl';
 import { ArtifactUploadPanel } from '@/features/warnings/components/ArtifactUploadPanel';
 import { SandboxRunButton, SandboxRunStatus } from '@/features/warnings/components/SandboxRun';
-import { useAnalysisRuns, useSandboxRun } from '@/features/warnings/hooks/useWarnings';
+import {
+  useAnalysisCapabilities,
+  useAnalysisRuns,
+  useSandboxRun,
+} from '@/features/warnings/hooks/useWarnings';
 import { ApiError } from '@/shared/lib/apiClient';
 import { ErrorState, LoadingState } from '@/shared/ui/states';
 import { IconAlert, IconUpload } from '@/shared/ui/icons';
@@ -38,6 +42,10 @@ export function SnapshotBrowserLayout() {
   // viên không được thấy nút hiện ra rồi biến mất.
   const project = useProject(snapshot.data?.projectId ?? '');
   const isOwner = project.data?.role === 'OWNER';
+  // Sandbox tắt (luôn vậy trên VPS) thì không mời bấm một nút chỉ trả 503. Đang hỏi hoặc hỏi lỗi
+  // cũng coi như tắt: nút nạp artifact vẫn luôn dùng được, còn nút sandbox thì không chắc.
+  const capabilities = useAnalysisCapabilities();
+  const sandboxAvailable = capabilities.data?.sandbox === true;
 
   if (snapshot.isPending || files.isPending) {
     return <LoadingState label="Đang tải cây file…" shape="lines" rows={10} />;
@@ -70,13 +78,14 @@ export function SnapshotBrowserLayout() {
               <button
                 type="button"
                 onClick={() => setShowIngest(true)}
-                className={buttonClass('secondary')}
+                // Không có sandbox thì đây là lối DUY NHẤT để phân tích, nên nó là nút chính.
+                className={buttonClass(sandboxAvailable ? 'secondary' : 'primary')}
               >
                 <IconUpload className="size-4" />
                 Nạp kết quả phân tích
               </button>
             )}
-            {isOwner ? <SandboxRunButton sandbox={sandbox} /> : null}
+            {isOwner && sandboxAvailable ? <SandboxRunButton sandbox={sandbox} /> : null}
           </>
         }
       />

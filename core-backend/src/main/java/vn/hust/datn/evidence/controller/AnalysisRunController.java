@@ -22,6 +22,7 @@ import vn.hust.datn.evidence.config.security.CurrentUser;
 import vn.hust.datn.evidence.domain.AnalysisRun;
 import vn.hust.datn.evidence.domain.WarningSeverity;
 import vn.hust.datn.evidence.domain.WarningTool;
+import vn.hust.datn.evidence.dto.AnalysisCapabilitiesResponse;
 import vn.hust.datn.evidence.dto.AnalysisRunResponse;
 import vn.hust.datn.evidence.dto.PageResponse;
 import vn.hust.datn.evidence.dto.WarningView;
@@ -132,6 +133,16 @@ public class AnalysisRunController {
         return ResponseEntity.accepted()
                 .location(URI.create("/api/v1/analysis-runs/" + run.getId()))
                 .body(analysisRunMapper.toResponse(run));
+    }
+
+    /**
+     * Cần đăng nhập như mọi endpoint phân tích: chỉ người dùng đã vào được trang snapshot mới cần
+     * biết, và không có lý do để công khai cấu hình máy chủ.
+     */
+    @GetMapping("/analysis-capabilities")
+    @Operation(summary = "Máy chủ có chạy được phân tích trong Docker sandbox không")
+    public AnalysisCapabilitiesResponse capabilities() {
+        return new AnalysisCapabilitiesResponse(analysisRunService.sandboxAvailable());
     }
 
     private List<NamedArtifact> toNamedArtifacts(List<MultipartFile> files) {

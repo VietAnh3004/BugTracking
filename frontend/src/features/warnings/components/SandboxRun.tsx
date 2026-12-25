@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { formatElapsed } from '@/features/warnings/lib/formatElapsed';
+import { ANALYSIS_GUIDE_PATH } from '@/features/warnings/lib/analysisGuidePath';
 import { ApiError } from '@/shared/lib/apiClient';
 import { IconArrowRight, IconPlay } from '@/shared/ui/icons';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -54,6 +55,15 @@ export function SandboxRunStatus({
         role="alert"
       >
         {describeStartError(startError)}
+        {isSandboxUnavailable(startError) ? (
+          // Hiếm: nút chỉ hiện khi sandbox bật, nên tới đây là daemon vừa chết giữa chừng.
+          <>
+            {' '}
+            <Link to={ANALYSIS_GUIDE_PATH} className={TEXT_LINK}>
+              Cách tự tạo kết quả phân tích
+            </Link>
+          </>
+        ) : null}
       </p>
     );
   }
@@ -135,11 +145,15 @@ function Elapsed({ startedAt }: { startedAt: string }) {
   return <span className="font-mono">{formatElapsed(startedAt)}</span>;
 }
 
+function isSandboxUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && error.problem.type?.endsWith('sandbox-unavailable') === true;
+}
+
 function describeStartError(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return 'Không gọi được backend.';
   }
-  if (error.problem.type?.endsWith('sandbox-unavailable') === true) {
+  if (isSandboxUnavailable(error)) {
     return 'Sandbox chưa bật hoặc Docker không phản hồi. Vẫn có thể dùng "Nạp kết quả phân tích".';
   }
   if (error.problem.type?.endsWith('unsupported-source-tree') === true) {

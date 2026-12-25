@@ -12,6 +12,19 @@ export const warningKeys = {
     ['analysis-runs', runId, 'warnings', filters, page] as const,
 };
 
+/**
+ * Khoá RIÊNG, không nằm dưới tiền tố `analysis-runs`: đây là cấu hình máy chủ, không phải dữ liệu
+ * của một run, nên không được bị kéo theo khi danh sách run được làm mới. `staleTime` dài vì nó chỉ
+ * đổi khi người vận hành khởi động lại backend với `ANALYSIS_RUNNER` khác.
+ */
+export function useAnalysisCapabilities() {
+  return useQuery({
+    queryKey: ['analysis-capabilities'],
+    queryFn: warningApi.getAnalysisCapabilities,
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useAnalysisRuns(snapshotId: string) {
   return useQuery({
     queryKey: warningKeys.runsBySnapshot(snapshotId),

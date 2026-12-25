@@ -1914,6 +1914,25 @@
         }
       }
     },
+    "/api/v1/analysis-capabilities" : {
+      "get" : {
+        "tags" : [ "analysis-runs" ],
+        "summary" : "Máy chủ có chạy được phân tích trong Docker sandbox không",
+        "operationId" : "capabilities",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnalysisCapabilitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/users" : {
       "get" : {
         "tags" : [ "admin-controller" ],
@@ -4026,6 +4045,14 @@
           "verdict" : {
             "type" : "string",
             "enum" : [ "LIKELY_TRUE_POSITIVE", "LIKELY_FALSE_POSITIVE", "INSUFFICIENT_EVIDENCE" ]
+          }
+        }
+      },
+      "AnalysisCapabilitiesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sandbox" : {
+            "type" : "boolean"
           }
         }
       },

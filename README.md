@@ -59,10 +59,12 @@ bao nhiêu mục) chứ không stream từng token: đầu ra bị ép theo cấ
 ra những Evidence ID chưa qua hậu kiểm. Trích dẫn nào Agent bịa ra vẫn hiện lên — được đánh dấu rõ,
 không bấm được — vì chúng là mẫu số của chỉ số Evidence Citation Accuracy trong báo cáo.
 
-**Chỉ gọi được bằng API, chưa có nút bấm**: nạp artifact analyzer
-(`POST /api/v1/snapshots/{id}/analysis-runs`) và chạy analyzer trong Docker sandbox
-(`.../analysis-runs/sandbox`). Cả hai đã chạy thật; phần còn thiếu là nút trên UI. Các bước nghiệm
-thu bằng `curl`: [docs/huong-dan-test-frontend.md](docs/huong-dan-test-frontend.md).
+**Hai cách đưa kết quả phân tích vào**, đều có nút ở trang snapshot: **"Nạp kết quả phân tích"**
+(tự chạy analyzer trên máy mình rồi upload file, `POST /api/v1/snapshots/{id}/analysis-runs`; trang
+`/guide/analysis` hướng dẫn cách tạo file) và **"Phân tích tự động"** (backend chạy analyzer trong
+Docker sandbox, `.../analysis-runs/sandbox`). Nút thứ hai chỉ hiện khi sandbox bật
+(`GET /api/v1/analysis-capabilities`); trên VPS nó luôn tắt. Các bước nghiệm thu bằng `curl`:
+[docs/huong-dan-test-frontend.md](docs/huong-dan-test-frontend.md).
 
 **Chưa có**: sinh vector embedding (schema đã sẵn; hoãn tiếp vì chưa đo được retrieval hiện tại
 yếu ở đâu), Human Review, dashboard và export báo cáo. `agent-service` hiện chỉ có

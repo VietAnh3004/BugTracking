@@ -10,6 +10,7 @@ export type Warning = components['schemas']['WarningView'];
 export type WarningPage = components['schemas']['PageResponseWarningView'];
 export type AnalysisRunPage = components['schemas']['PageResponseAnalysisRunResponse'];
 export type LinkRebuild = components['schemas']['LinkRebuildResponse'];
+export type AnalysisCapabilities = components['schemas']['AnalysisCapabilitiesResponse'];
 
 export type WarningTool = Warning['tool'];
 export type WarningSeverity = Warning['severityNormalized'];
@@ -26,6 +27,14 @@ export function listAnalysisRuns(snapshotId: string): Promise<AnalysisRunPage> {
 
 export function getAnalysisRun(runId: string): Promise<AnalysisRun> {
   return apiClient.get<AnalysisRun>(`/api/v1/analysis-runs/${runId}`);
+}
+
+/**
+ * Máy chủ có chạy được sandbox không. Trên VPS sandbox luôn tắt, nên nút "Phân tích tự động" phải
+ * ẩn theo câu trả lời này thay vì hiện ra rồi trả 503.
+ */
+export function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {
+  return apiClient.get<AnalysisCapabilities>('/api/v1/analysis-capabilities');
 }
 
 /**

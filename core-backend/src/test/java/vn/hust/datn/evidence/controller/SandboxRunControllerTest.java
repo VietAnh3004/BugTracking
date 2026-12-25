@@ -1,6 +1,7 @@
 package vn.hust.datn.evidence.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -95,6 +96,22 @@ class SandboxRunControllerTest extends AbstractWebIntegrationTest {
         getMockMvc()
                 .perform(post("/api/v1/snapshots/" + UUID.randomUUID() + "/analysis-runs/sandbox"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    /** Frontend đọc cờ này để ẩn nút "Phân tích tự động" — phải khớp với 503 ở trên. */
+    @Test
+    void capabilitiesKhiSandboxTat_baoSandboxFalse() throws Exception {
+        User user = fixtures.user("cap-%d@test.local".formatted(System.nanoTime()));
+
+        getMockMvc()
+                .perform(get("/api/v1/analysis-capabilities").with(authenticatedAs(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sandbox").value(false));
+    }
+
+    @Test
+    void capabilitiesKhiChuaDangNhap_traVe401() throws Exception {
+        getMockMvc().perform(get("/api/v1/analysis-capabilities")).andExpect(status().isUnauthorized());
     }
 
 }

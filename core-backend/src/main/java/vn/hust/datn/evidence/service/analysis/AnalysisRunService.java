@@ -109,6 +109,14 @@ public class AnalysisRunService {
     }
 
     /**
+     * Sandbox có dùng được ngay bây giờ không. Đúng phép kiểm mà {@link #startSandboxRun} chạy, nên
+     * nút trên giao diện ẩn/hiện khớp với kết quả khi bấm.
+     */
+    public boolean sandboxAvailable() {
+        return sandboxRunner.isAvailable();
+    }
+
+    /**
      * Chạy analyzer trong sandbox — BẤT ĐỒNG BỘ.
      *
      * <p>Trả về ngay một run {@code RUNNING}; FE theo dõi bằng {@code GET /analysis-runs/{id}}.

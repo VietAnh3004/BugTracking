@@ -112,6 +112,16 @@ export const routes: RouteObject[] = [
               { path: 'projects', element: <ProjectsPage /> },
               { path: 'projects/:projectId', element: <ProjectDetailPage /> },
               { path: 'account', element: <AccountPage /> },
+              {
+                // Lối phân tích duy nhất khi máy chủ tắt sandbox (luôn vậy trên VPS). Đường dẫn khai
+                // ở `ANALYSIS_GUIDE_PATH` — các link trỏ tới trang dùng hằng số đó.
+                path: 'guide/analysis',
+                lazy: async () => {
+                  const { AnalysisGuidePage } =
+                    await import('@/features/warnings/pages/AnalysisGuidePage');
+                  return { Component: AnalysisGuidePage };
+                },
+              },
             ],
           },
           {

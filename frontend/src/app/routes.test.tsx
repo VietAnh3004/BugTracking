@@ -112,6 +112,28 @@ describe('/styleguide', () => {
   });
 });
 
+describe('/guide/analysis', () => {
+  it('đã đăng nhập thì mở được trang hướng dẫn tự tạo kết quả phân tích', async () => {
+    renderRoute('/guide/analysis');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Tự tạo kết quả phân tích' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Cấu hình plugin cho pom.xml')).toHaveTextContent(
+      'findsecbugs-plugin',
+    );
+  });
+
+  it('chưa đăng nhập thì bị đưa về trang đăng nhập', async () => {
+    window.localStorage.clear();
+    const { router } = renderRoute('/guide/analysis');
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/login');
+    });
+  });
+});
+
 describe('menu tài khoản', () => {
   async function openMenu() {
     const trigger = await screen.findByRole('button', { name: 'Tài khoản: Nguoi Dung Test' });

@@ -72,6 +72,15 @@ afterEach(() => {
 });
 
 describe('ArtifactUploadPanel', () => {
+  it('chỉ sang trang hướng dẫn tự tạo các file kết quả', () => {
+    renderPanel();
+
+    expect(screen.getByRole('link', { name: 'Cách tạo các file này' })).toHaveAttribute(
+      'href',
+      '/guide/analysis',
+    );
+  });
+
   it('chưa chọn file thì không nạp được', () => {
     renderPanel();
     expect(screen.getByRole('button', { name: 'Nạp 0 file' })).toBeDisabled();

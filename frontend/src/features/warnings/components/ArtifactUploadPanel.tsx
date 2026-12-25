@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useIngestArtifacts } from '@/features/warnings/hooks/useWarnings';
+import { ANALYSIS_GUIDE_PATH } from '@/features/warnings/lib/analysisGuidePath';
 import { ApiError } from '@/shared/lib/apiClient';
 import { IconArrowRight, IconUpload } from '@/shared/ui/icons';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -86,7 +87,10 @@ export function ArtifactUploadPanel({ snapshotId, onClose }: ArtifactUploadPanel
         <code>.sarif</code>), <strong>JaCoCo</strong> (<code>jacoco.xml</code>) và{' '}
         <strong>Surefire</strong> (các file <code>TEST-*.xml</code>, hoặc zip của thư mục{' '}
         <code>surefire-reports</code>). Hệ thống nhận dạng theo nội dung file, không theo tên. Có
-        thể chọn nhiều lần để gom file từ nhiều thư mục.
+        thể chọn nhiều lần để gom file từ nhiều thư mục.{' '}
+        <Link to={ANALYSIS_GUIDE_PATH} className={TEXT_LINK}>
+          Cách tạo các file này
+        </Link>
       </p>
 
       <div

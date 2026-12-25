@@ -818,6 +818,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis-capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Máy chủ có chạy được phân tích trong Docker sandbox không */
+        get: operations["capabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1870,6 +1887,9 @@ export interface components {
             model?: string;
             /** @enum {string} */
             verdict?: "LIKELY_TRUE_POSITIVE" | "LIKELY_FALSE_POSITIVE" | "INSUFFICIENT_EVIDENCE";
+        };
+        AnalysisCapabilitiesResponse: {
+            sandbox?: boolean;
         };
         AdminUserView: {
             /** Format: uuid */
@@ -3307,6 +3327,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LatestAgentAnswerResponse"];
+                };
+            };
+        };
+    };
+    capabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnalysisCapabilitiesResponse"];
                 };
             };
         };
