@@ -33,17 +33,22 @@ Cụ thể:
 | Thu thập | Không thu thập |
 |---|---|
 | Quyết định của bạn với từng cảnh báo | Họ tên trong dữ liệu phân tích |
-| Ghi chú lý do bạn viết | Ghi âm, ghi hình |
+| Ghi chú lý do bạn viết | Ghi âm, ghi hình (kể cả màn hình bạn chia sẻ) |
 | Thời gian xử lý mỗi cảnh báo | Bất cứ thứ gì trên máy bạn ngoài buổi thử |
 | Câu hỏi bạn đặt cho trợ lý AI | |
 | Điểm đánh giá cuối buổi (Likert 1–5) và góp ý | |
 
-Bạn được cấp một **tài khoản định danh dạng `nguoidung-01`**; báo cáo và mọi bảng số liệu chỉ dùng
-mã đó. Bảng đối chiếu mã ↔ tên **không** được lưu cùng dữ liệu và bị huỷ sau khi bảo vệ đồ án.
+Buổi thử làm online: bạn đăng nhập `vsleuth.id.vn` bằng tài khoản của chính bạn và chia sẻ màn hình
+qua cuộc gọi video. Màn hình chia sẻ **chỉ để người điều phối quan sát**, không được ghi lại.
 
-Câu hỏi bạn gõ cho trợ lý AI được gửi tới nhà cung cấp mô hình ngôn ngữ (Anthropic) để sinh câu
-trả lời. **Đừng gõ vào đó thông tin cá nhân hay thông tin của nơi bạn làm việc** — mã nguồn trong
-buổi thử là ứng dụng mẫu công khai của đồ án.
+Email đăng nhập chỉ dùng để tách dữ liệu của bạn với người khác. Báo cáo và mọi bảng số liệu chỉ
+dùng **mã dạng `nguoidung-01`**. Bảng đối chiếu mã ↔ email **không** được lưu cùng dữ liệu và bị huỷ
+sau khi bảo vệ đồ án; tài khoản của bạn bị xoá khi bạn yêu cầu.
+
+Câu hỏi bạn gõ cho trợ lý AI được gửi tới nhà cung cấp mô hình ngôn ngữ (Google, mô hình Gemini) để
+sinh câu trả lời. Đồ án dùng gói miễn phí, mà ở gói này Google có thể dùng nội dung gửi lên để cải
+thiện sản phẩm của họ. **Đừng gõ vào đó thông tin cá nhân hay thông tin của nơi bạn làm việc** — mã nguồn
+trong buổi thử là ứng dụng mẫu công khai của đồ án.
 
 Dữ liệu chỉ dùng cho đồ án này và phần trình bày khi bảo vệ.
 

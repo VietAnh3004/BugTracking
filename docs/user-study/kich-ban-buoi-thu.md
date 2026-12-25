@@ -2,18 +2,30 @@
 
 *Người điều phối đọc theo. Phần trong ngoặc vuông là hành động, không đọc lên.*
 
-Tổng thời lượng dự kiến: **45–60 phút**.
+Tổng thời lượng dự kiến: **45–60 phút**. Buổi thử làm **online** trên `vsleuth.id.vn`, qua một
+cuộc gọi video (Google Meet hoặc tương đương). Người tham gia **chia sẻ toàn màn hình** suốt buổi —
+người điều phối quan sát và bấm giờ trên màn hình được chia sẻ. Không ghi hình, không ghi âm.
 
 ---
 
-## 0. Chuẩn bị trước khi người tham gia tới (10 phút)
+## 0. Chuẩn bị
 
-- [ ] Postgres + MinIO + core-backend + agent-service đang chạy; `/actuator/health` trả `UP`.
-- [ ] Snapshot vulnshop đã nạp, lần phân tích đã `SUCCEEDED`, số liệu khớp `expected-analysis.json`.
-- [ ] Nếu chạy trên VPS: Docker sandbox đã **TẮT** lại sau khi phân tích (bước 4 mục 9 của
-      [docs/deploy-vps.md](../deploy-vps.md)). Buổi thử không cần sandbox — kết quả đã nằm trong DB.
+**Một hai ngày trước buổi thử:**
+
+- [ ] Gửi người tham gia: link `vsleuth.id.vn`, giờ hẹn, link cuộc gọi, và
+      [phieu-dong-y.md](phieu-dong-y.md) để đọc trước.
+- [ ] Người tham gia tự đăng ký tài khoản (hoặc đăng nhập Google) và báo lại email đã dùng. Chủ dự án
+      thêm email đó làm **thành viên** dự án vulnshop. Mỗi người một tài khoản riêng.
+- [ ] Nhờ người tham gia đăng nhập thử và mở được danh sách dự án — để không mất 10 phút đầu buổi vì
+      quên mật khẩu.
+
+**Mười phút trước buổi thử:**
+
+- [ ] `https://api.vsleuth.id.vn/actuator/health` trả `UP`; hỏi thử Agent một câu ở một cảnh báo
+      NGOÀI bộ 8 để chắc agent-service và hạn mức Gemini còn chạy.
+- [ ] Docker sandbox đang **TẮT** (mục 9 của [docs/deploy-vps.md](../deploy-vps.md)). Buổi thử không
+      cần sandbox — kết quả phân tích đã nằm trong DB.
 - [ ] Danh sách kiểm ở [bo-canh-bao.md](bo-canh-bao.md) đã chạy xong.
-- [ ] Tài khoản `nguoidung-NN` đã tạo, đã đăng nhập sẵn trên máy dùng cho buổi thử.
 - [ ] Đồng hồ bấm giờ, biên bản trống, bộ thứ tự cảnh báo đã xáo cho người này.
 - [ ] Bảng nhãn kỳ vọng **đóng lại** — người điều phối không mở trong lúc quan sát.
 
@@ -32,7 +44,11 @@ Tổng thời lượng dự kiến: **45–60 phút**.
 > Nếu trợ lý AI trả lời sai và bạn phát hiện ra, hãy nói ngay. Đó là dữ liệu quý nhất của buổi
 > hôm nay."
 
-[Đưa phiếu đồng ý. Chờ đọc và xác nhận. **Không tiếp tục nếu chưa có xác nhận.**]
+[Hỏi người tham gia đã đọc phiếu đồng ý chưa. Chờ xác nhận bằng lời và ghi giờ xác nhận vào biên
+bản. **Không tiếp tục nếu chưa có xác nhận.**]
+
+> "Bạn chia sẻ toàn bộ màn hình giúp mình nhé, không chỉ một tab — để mình thấy cả khi bạn mở tab
+> mới."
 
 > "Trong lúc làm, nếu bạn nói ra suy nghĩ của mình thì tôi ghi lại được nhiều hơn — nhưng không bắt
 > buộc, và đừng để việc nói làm bạn chậm lại."
@@ -108,7 +124,8 @@ Nếu bị hỏi thẳng "cái này đúng hay sai vậy?": > "Mình sẽ nói s
 
 ## 6. Phiếu đánh giá và phỏng vấn ngắn (8 phút)
 
-[Đưa [phieu-danh-gia.md](phieu-danh-gia.md). Để người tham gia điền một mình.]
+[Gửi [phieu-danh-gia.md](phieu-danh-gia.md) qua khung chat của cuộc gọi (hoặc bản Google Form
+chép từ đó). Tắt micro và để người tham gia điền một mình.]
 
 Sau khi điền xong, hỏi thêm (ghi tay, không ghi âm):
 
@@ -131,9 +148,11 @@ Câu 2 và 3 là quan trọng nhất: chúng đo **mức tin cậy có kiểm ch
 [Ngay sau khi người tham gia rời đi, trong khi còn nhớ:]
 
 - [ ] Hoàn tất biên bản: thời gian từng cảnh báo, câu hỏi đã đặt cho Agent, quan sát đáng chú ý.
-- [ ] Mở dashboard của lần phân tích: kiểm **"Có dùng Agent" = 4** và **"Nhóm đối chứng" = 4**.
-      Lệch nghĩa là điều kiện bị vi phạm — ghi vào biên bản, đừng sửa dữ liệu.
-- [ ] Tải CSV, lưu vào `experiments/user-study/nguoidung-NN.csv`.
+- [ ] Chạy truy vấn ở [README.md](README.md) mục "Lấy số liệu của từng người" với email người này:
+      phải ra **8 dòng**, đúng **4 dòng `used_agent = true`** và đó phải là 4 cảnh báo của block có
+      Agent. Lệch nghĩa là điều kiện bị vi phạm — ghi vào biên bản, đừng sửa dữ liệu. (Không dùng
+      Dashboard để kiểm: nó gộp cả đánh giá có từ trước buổi thử.)
+- [ ] Lưu kết quả truy vấn vào `experiments/user-study/nguoidung-NN.csv`.
 
 ## Sự cố có thể gặp
 
@@ -143,3 +162,5 @@ Câu 2 và 3 là quan trọng nhất: chúng đo **mức tin cậy có kiểm ch
 | Người tham gia lỡ mở chat trong block đối chứng | Không sửa dữ liệu. Ghi vào biên bản và loại cảnh báo đó khỏi phần so sánh |
 | Một cảnh báo mất/không mở được | Bỏ qua, ghi lại, tiếp tục. Không thay bằng cảnh báo khác giữa chừng |
 | Người tham gia muốn dừng | Dừng ngay, cảm ơn, hỏi có muốn xoá dữ liệu không |
+| Agent báo lỗi hết hạn mức model | Xử lý như agent-service chết: ghi lại, chuyển cảnh báo đang dở sang đối chứng, ghi vào biên bản |
+| Mạng của người tham gia rớt, mất chia sẻ màn hình | Dừng giờ, chờ kết nối lại. Cảnh báo đang dở bấm giờ lại từ đầu và ghi chú vào biên bản |
