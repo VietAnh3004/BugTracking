@@ -76,20 +76,21 @@ describe('GroundTruthPage', () => {
     getMock.mockResolvedValue(sheet({}));
     renderPage();
 
-    expect(await screen.findByText(/người gán CHÍNH/)).toBeInTheDocument();
-    expect(screen.getByText(/TP-05: MD5 bam mat khau/)).toBeInTheDocument();
+    expect(await screen.findByText(/TP-05: MD5 bam mat khau/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xuất file nhãn' })).toBeInTheDocument();
     expect(screen.getByText('Nạp file nhãn')).toBeInTheDocument();
   });
 
-  it('thành viên: lời dặn gán mù, không có nút xuất/nạp file', async () => {
+  it('thành viên: không có gợi ý SEEDED và nút xuất/nạp file', async () => {
     const memberRows = sheet({}).rows.map((row) => ({ ...row, seededHint: undefined }));
     getMock.mockResolvedValue(
       sheet({ role: 'MEMBER', source: 'BLIND_SECOND_RATER', rows: memberRows }),
     );
     renderPage();
 
-    expect(await screen.findByText(/người gán THỨ HAI và gán MÙ/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Gán nhãn ground truth' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Xuất file nhãn' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Gợi ý SEEDED/)).not.toBeInTheDocument();
   });

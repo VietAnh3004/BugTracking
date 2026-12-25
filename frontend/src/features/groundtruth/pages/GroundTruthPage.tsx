@@ -63,11 +63,6 @@ export function GroundTruthPage() {
           label: 'Về danh sách cảnh báo',
         }}
         title="Gán nhãn ground truth"
-        description={
-          isOwner
-            ? 'Bạn là người gán CHÍNH. Đọc mã rồi quyết: lỗi thật, báo nhầm, hay không chắc. Gợi ý SEEDED (nếu có) chỉ để đối chiếu, không phải đáp án.'
-            : 'Bạn là người gán THỨ HAI và gán MÙ: bạn không thấy nhãn của chủ dự án hay gợi ý nào. Hãy tự đọc mã và quyết định độc lập — hai nhãn được so với nhau để tính Cohen’s kappa.'
-        }
         meta={
           <StatusBadge
             tone={labelled === rows.length && rows.length > 0 ? 'ok' : 'neutral'}
