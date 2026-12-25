@@ -105,10 +105,7 @@ export function SourceViewerPage() {
 function FileError({ error }: { error: unknown }) {
   if (!(error instanceof ApiError)) {
     return (
-      <ErrorState
-        title="Không đọc được nội dung file."
-        hint="Thử tải lại trang sau ít phút."
-      />
+      <ErrorState title="Không đọc được nội dung file." hint="Thử tải lại trang sau ít phút." />
     );
   }
 

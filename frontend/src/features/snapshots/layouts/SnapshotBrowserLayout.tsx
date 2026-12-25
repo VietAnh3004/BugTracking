@@ -158,10 +158,5 @@ function SnapshotLoadError({ error }: { error: unknown }) {
       />
     );
   }
-  return (
-    <ErrorState
-      title="Không tải được snapshot."
-      hint="Thử tải lại trang sau ít phút."
-    />
-  );
+  return <ErrorState title="Không tải được snapshot." hint="Thử tải lại trang sau ít phút." />;
 }
